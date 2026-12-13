@@ -189,10 +189,39 @@ def show_results(results, policy, use_sample):
         "text/csv",
         type="primary",
     )
-    st.dataframe(results.head(500), width="stretch", hide_index=True, height=340)
+    # Keep the CSV field names stable while putting the decision columns first in the preview.
+    labels = {
+        "customer_id": "Customer ID",
+        "prediction": "Prediction",
+        "churn_score": "Churn score",
+        "expected_retained_value_idr": "Expected retained value (IDR)",
+        "estimated_clv_idr": "Estimated lifetime value (IDR)",
+        "risk_factors": "Risk factors",
+        "churn": "Observed churn",
+        "country": "Country",
+        "gender": "Gender",
+        "age": "Age",
+        "balance": "Balance",
+        "products_number": "Product count",
+        "active_member": "Active member",
+        "credit_score": "Credit score",
+        "tenure": "Tenure",
+        "credit_card": "Credit card",
+        "estimated_salary": "Estimated salary",
+    }
+    st.dataframe(
+        results.head(500),
+        column_config=labels,
+        column_order=[name for name in labels if name in results]
+        + [name for name in results if name not in labels],
+        width="stretch",
+        hide_index=True,
+        height=340,
+    )
     st.caption(
-        "The preview shows up to 500 customers ranked by balance-adjusted expected retained value. "
-        "The CSV includes all rows. Risk factors summarize simple rules derived from the study."
+        "The preview shows up to 500 customers ranked by expected retained value. "
+        "Filter the full CSV to predictions marked Churn to see who meets the current cutoff. "
+        "Risk factors summarize patterns from the study using simple rules."
     )
 
     fig = go.Figure(go.Histogram(x=scores, nbinsx=50, marker_color=primary, name="Customers"))
@@ -283,8 +312,11 @@ def scoring_tab():
     left, right = st.columns([2, 1])
     with left.expander("CSV format and required columns"):
         st.markdown("Include `" + "`, `".join(churn.REQUIRED_COLUMNS) + "`.")
-        st.write(
-            "Use 1 for active members and 0 for inactive members. Extra columns such as customer_id appear in the export."
+        st.markdown(
+            "Use one row per customer. Enter a product count from 1 to 4 and use "
+            "`1` for active members or `0` for inactive members.\n\n"
+            "Include `customer_id` to match predictions to your records. Add a binary "
+            "`churn` column (1 = left, 0 = stayed) to see cumulative gain."
         )
     policy = right.radio(
         "Contact selection",

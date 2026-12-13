@@ -29,11 +29,22 @@ python -m pip install -r requirements.txt
 python -m streamlit run app.py
 ```
 
-Open **Score customers**, choose **Use sample data**, then select **Run predictions**. Adjust the contact quota to explore how the workload changes. To score your own file, choose **Upload CSV**. The downloadable template includes six required fields, `country`, `gender`, `age`, `balance`, `products_number`, and `active_member`.
+Open **Score customers**, choose **Use sample data**, then select **Run predictions**. Adjust the contact quota to see how the workload changes. To score your own file, choose **Upload CSV** and use **Download CSV template** for the required headers.
+
+| CSV field | Expected input |
+| --- | --- |
+| `country`, `gender` | Categories used in training include France, Germany and Spain for country, and Female and Male for gender. |
+| `age`, `balance` | Age in years and numeric account balance. Zero is a valid balance. |
+| `products_number`, `active_member` | Product count from 1 to 4 and membership status (1 for active, 0 for inactive). |
+| `customer_id`, `churn` | Optional identifier and observed outcome (1 for left, 0 for stayed). Observed outcomes enable the cumulative gain chart. |
 
 ![Histogram of scores for the bundled customer data, with the dashboard’s selected contact cutoff marked by a dashed line](docs/images/score-distribution.png)
 
 The saved pipeline applies feature engineering and returns the XGBoost score **before isotonic calibration**. Use the quota control to explore rankings. The notebook’s 0.20 policy and test metrics apply to its calibrated evaluation. Scoring the bundled 10,000 rows in the app is a demonstration on the source dataset.
+
+### Reading the priority list
+
+**Download priority list (CSV)** exports every scored customer to `churn_priorities.csv`. Filter `prediction` to `Churn` to obtain the selected contacts. The cutoff uses `churn_score`, while the list is sorted by `expected_retained_value_idr`, which also accounts for balance and the assumed retention rate. The `risk_factors` column summarizes rule-based patterns from the study. Individual SHAP explanations are available in the original research notebook.
 
 ## Research files
 
