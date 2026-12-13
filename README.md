@@ -1,0 +1,55 @@
+# Bank Customer Churn and Retention Planning
+
+**Gidion Depari** · [LinkedIn](https://www.linkedin.com/in/gidion2) · [GitHub](https://github.com/Gidion123)
+
+How many customers should a bank contact when its retention team has limited capacity? This project uses XGBoost to rank customers by churn risk and compares outreach policies on a held-out test set. In the original experiment, contacting the highest-scoring 30% of customers reached **228 of the 306 customers who churned**.
+
+![Streamlit dashboard showing the share of churners reached at three contact quotas, alongside held-out evaluation metrics](docs/images/overview.png)
+
+## What the experiment found
+
+The dataset contains 10,000 bank customers. The notebook uses stratified training, validation and test partitions. The test set contains 1,500 customers, 306 of whom churned. Precision–recall AUC was the primary ranking metric because churners accounted for roughly one fifth of the data. The calibrated model achieved a **test PR-AUC of 0.697**, against a test-set prevalence of 0.204. [Original experiment notebook](notebook/churn_experiment.ipynb.ipynb)
+
+| Outreach policy | Customers contacted | Churners reached | Recall | Precision |
+| --- | ---: | ---: | ---: | ---: |
+| Top 10% by score | 150 | 124 | 40.5% | 82.7% |
+| Top 20% by score | 300 | 188 | 61.4% | 62.7% |
+| Top 30% by score | 450 | 228 | 74.5% | 50.7% |
+
+The notebook also evaluated a cost-based policy. Its assumptions were IDR 300,000 per contact and IDR 1,500,000 in expected retained value per actual churner contacted. Those assumptions yield a break-even probability of **0.20**. Applied to the calibrated test scores, this policy selected 451 customers and produced an **estimated** net benefit of IDR 206.7 million. The benefit is a scenario estimate. Measuring realized savings would require campaign outcomes.
+
+## Try the Streamlit app
+
+From this project directory, create a dedicated environment once. The requirements pin **XGBoost 3.2.0**, the version recorded in the serialized model.
+
+```bash
+conda create -n portfolio-churn python=3.11 pip -y
+conda activate portfolio-churn
+python -m pip install -r requirements.txt
+python -m streamlit run app.py
+```
+
+Open **Score customers**, choose **Use sample data**, then select **Run predictions**. Adjust the contact quota to explore how the workload changes. To score your own file, choose **Upload CSV**. The downloadable template includes six required fields, `country`, `gender`, `age`, `balance`, `products_number`, and `active_member`.
+
+![Histogram of scores for the bundled customer data, with the dashboard’s selected contact cutoff marked by a dashed line](docs/images/score-distribution.png)
+
+The saved pipeline applies feature engineering and returns the XGBoost score **before isotonic calibration**. Use the quota control to explore rankings. The notebook’s 0.20 policy and test metrics apply to its calibrated evaluation. Scoring the bundled 10,000 rows in the app is a demonstration on the source dataset.
+
+## Research files
+
+| File | Contents |
+| --- | --- |
+| [Experiment notebook](notebook/churn_experiment.ipynb.ipynb) | Feature engineering, model selection, calibration, held-out evaluation and retention economics, with the original cell outputs. |
+| [Exported pipeline](model/customer_churn_xgboost_pipeline_v1.joblib) | Fitted XGBoost model and feature contract used by the app. |
+| [Bank Customer Churn Dataset](https://www.kaggle.com/datasets/gauravtopre/bank-customer-churn-dataset) | Public source for the 10,000-row demo in `data/raw/`. |
+
+The notebook writes the customer priority list to `data/predictions/priority_customers.csv`. Git excludes these generated results.
+
+To explore the notebook, activate `portfolio-churn` and run these commands from the project directory.
+
+```bash
+python -m pip install -r requirements-research.txt
+python -m jupyterlab notebook/churn_experiment.ipynb.ipynb
+```
+
+Notebook SHA-256: `e2a0265f0349668df4096907e777680c8ebbb27b29081ce25d66b67b7311dd29`.

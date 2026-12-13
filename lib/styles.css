@@ -1,0 +1,26 @@
+[data-testid="stMainBlockContainer"] {max-width: 85rem; padding-top: 2.5rem; padding-bottom: 4rem;}
+[data-testid="stMetric"] {border: 1px solid var(--st-border-color, #91999e70); border-radius: 12px; padding: .8rem 1rem; height:100%;}
+[data-testid="stMetricLabel"] {font-weight: 600;}
+[data-testid="stMetricValue"] {font-size:clamp(1.45rem, 2.6vw, 2.1rem); font-weight:650; font-variant-numeric:tabular-nums;}
+[data-testid="stImage"] img {border-radius:10px;}
+[data-testid="stTabs"] [role="tab"] {font-weight:600;}
+.project-cover {display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); gap:clamp(1.5rem,4vw,4rem); align-items:center; padding:clamp(1.5rem,4vw,3.25rem); border-radius:18px; color:white;}
+.project-cover * {box-sizing:border-box;}
+.project-cover .credit {color:#c6e1d9; margin:0 0 .85rem; font-size:.78rem; font-weight:650; letter-spacing:.075em; text-transform:uppercase;}
+.project-cover h1 {color:#fff; font-size:clamp(2.25rem,4vw,3.75rem); letter-spacing:-.045em; line-height:1.02; margin:0; padding:0; font-weight:650;}
+.project-cover .summary {color:#eef4f2; font-size:1.02rem; line-height:1.55; margin:1rem 0 0; max-width:45ch;}
+@media(max-width:760px) {
+ [data-testid="stMainBlockContainer"] {padding:3.4rem 1rem 2rem;}
+ .project-cover {grid-template-columns:1fr;gap:1.2rem;border-radius:12px;}
+ .st-key-summary [data-testid="stHorizontalBlock"] {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;}
+ .st-key-summary [data-testid="stColumn"] {min-width:0;width:100%;}
+}
+.project-cover {background:linear-gradient(110deg,#112536 45%,#183f4d);}
+.recall {border-left:1px solid #72969d;padding-left:clamp(1rem,3vw,2.5rem);}
+.recall h2 {color:#fff; margin:0 0 .15rem;padding:0;font-size:1.13rem;letter-spacing:-.025em;}
+.recall p {color:#c7d9de;font-size:.81rem;margin:0 0 .9rem;}
+.recall .bar-row {display:grid;grid-template-columns:3rem 1fr 3.3rem;align-items:center;gap:.7rem;margin:.55rem 0;color:white;font-size:.88rem;font-variant-numeric:tabular-nums;}
+.recall .track {background:#375761;height:.6rem;border-radius:4px;overflow:hidden;}
+.recall .fill {display:block;height:100%;background:#7bd2c9;}
+.recall .bar-row:last-child .fill {background:#f5c675;}
+@media(max-width:760px) {.recall {padding:1rem 0 0;border-left:0;border-top:1px solid #72969d;}}

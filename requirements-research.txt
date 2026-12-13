@@ -1,0 +1,8 @@
+-r requirements.txt
+jupyterlab
+matplotlib
+seaborn
+catboost
+imbalanced-learn
+shap
+scipy
