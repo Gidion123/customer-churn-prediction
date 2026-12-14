@@ -33,8 +33,8 @@ Open **Score customers**, choose **Use sample data**, then select **Run predicti
 
 | CSV field | Expected input |
 | --- | --- |
-| `country`, `gender` | Categories used in training include France, Germany and Spain for country, and Female and Male for gender. |
-| `age`, `balance` | Age in years and numeric account balance. Zero is a valid balance. |
+| `country`, `gender` | Use France, Germany or Spain for country and Female or Male for gender. The importer normalizes capitalization and surrounding spaces. |
+| `age`, `balance` | Enter a whole age from 18 to 120 and a finite, nonnegative balance. Zero is valid. |
 | `products_number`, `active_member` | Product count from 1 to 4 and membership status (1 for active, 0 for inactive). |
 | `customer_id`, `churn` | Optional identifier and observed outcome (1 for left, 0 for stayed). Observed outcomes enable the cumulative gain chart. |
 
@@ -64,3 +64,19 @@ python -m jupyterlab notebook/churn_experiment.ipynb.ipynb
 ```
 
 Notebook SHA-256: `e2a0265f0349668df4096907e777680c8ebbb27b29081ce25d66b67b7311dd29`.
+
+## Code organization and tests
+
+[`app.py`](app.py) configures the page and connects the tabs. The [`ui/`](ui/) package owns Streamlit widgets, session state and charts. The [`lib/`](lib/) package can run without a Streamlit session.
+
+- [CSV validation](lib/customers.py) validates uploaded rows. [Model loading and encoding](lib/model.py) reproduce the feature names and order expected by the saved XGBoost pipeline.
+- [Scoring](lib/churn.py) ranks customers by estimated retained value. [Campaign policy](lib/campaign.py) applies a quota or score threshold to the same batch without running inference again.
+- [Segment analysis](lib/segments.py) groups observed outcomes and predicted scores for the dashboard.
+
+Run the [test suite](tests/) from the project directory with the app environment active.
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+The tests cover CSV validation, the saved pipeline, tied scores, gain and ROI calculations. Streamlit tests score the bundled dataset, adjust campaign settings and check that changing the data source clears previous results.
